@@ -4,6 +4,12 @@
 %#  edit talks/<slug>/talk.yaml (content) or this file (design).
 %#  Template syntax: \VAR{expr} prints, \BLOCK{if ...} ... \BLOCK{endif} controls,
 %#  lines starting with "%#" are template comments (dropped from output).
+%#
+%#  Design follows the Hiringa te mahara logo package (Abundant Intelligences,
+%#  Dec 2024): primary full-colour logo on white, kōkōwai / pukepoto / kōwhai
+%#  only, left-aligned red headings in the chamfered display face, the
+%#  three-colour bar, square tile geometry, and the page-17 icons as the
+%#  footer pattern (assets/brand/icons/).
 %# =========================================================================
 \documentclass{article}
 \usepackage[a4paper,margin=0mm]{geometry}
@@ -11,140 +17,139 @@
 \usepackage{xcolor}
 \usepackage{graphicx}
 \usepackage{tikz}
-\usetikzlibrary{calc,positioning,shapes.geometric}
+\usetikzlibrary{calc,positioning}
 \usepackage{qrcode}
 \usepackage[fitting,skins]{tcolorbox}
 \usepackage{ragged2e}
 \usepackage[hidelinks]{hyperref}
 
-%# ---------- fonts (fall back gracefully, e.g. on Overleaf) ----------
-\IfFontExistsTF{Inter}{\setmainfont{Inter}[UprightFont=*-Regular,BoldFont=*-Bold,ItalicFont=*-Italic,BoldItalicFont=*-BoldItalic,Extension=.otf]}%
-  {\setmainfont{TeX Gyre Heros}}
-\IfFontExistsTF{TeX Gyre Pagella}{\newfontfamily\titlefont{TeX Gyre Pagella}}{\newfontfamily\titlefont{Latin Modern Roman}}
-\IfFontExistsTF{TeX Gyre Schola}{\newfontfamily\biofont{TeX Gyre Schola}}{\newfontfamily\biofont{Latin Modern Roman}}
+%# ---------- fonts ----------
+%# Body: IBM Plex Sans. Display: Chakra Petch (closest free match to the brand's
+%# chamfered headline face). Looked for in assets/fonts/, then installed fonts,
+%# then TeX Gyre Heros, so the poster still builds anywhere (e.g. Overleaf).
+\def\fontsdir{\VAR{fonts_dir}/}
+\IfFileExists{\fontsdir IBMPlexSans-Regular.ttf}{%
+  \setmainfont{IBMPlexSans}[Path=\fontsdir, Extension=.ttf, UprightFont=*-Regular,
+    BoldFont=*-SemiBold, ItalicFont=*-Italic, BoldItalicFont=*-SemiBoldItalic]}{%
+  \IfFontExistsTF{IBM Plex Sans}{\setmainfont{IBM Plex Sans}}{\setmainfont{TeX Gyre Heros}}}
+\IfFileExists{\fontsdir ChakraPetch-Bold.ttf}{%
+  \newfontfamily\displayfont{ChakraPetch}[Path=\fontsdir, Extension=.ttf, Ligatures=TeX,
+    UprightFont=*-Regular, BoldFont=*-Bold]%
+  \newfontfamily\displaylight{ChakraPetch-Light}[Path=\fontsdir, Extension=.ttf, Ligatures=TeX]}{%
+  \IfFontExistsTF{Chakra Petch}{%
+    \newfontfamily\displayfont{Chakra Petch}[Ligatures=TeX]\newfontfamily\displaylight{Chakra Petch Light}[Ligatures=TeX]}{%
+    \newfontfamily\displayfont{TeX Gyre Heros}[Ligatures=TeX]\newfontfamily\displaylight{TeX Gyre Heros}[Ligatures=TeX]}}
 
 %# ---------- brand colours (config/series.yaml) ----------
-\definecolor{navy}{HTML}{\VAR{colours.navy}}
-\definecolor{brandred}{HTML}{\VAR{colours.red}}
-\definecolor{cream}{HTML}{\VAR{colours.cream}}
-\definecolor{ink}{HTML}{1E1E2A}
+\definecolor{navy}{HTML}{\VAR{colours.navy}}     %# pukepoto
+\definecolor{brandred}{HTML}{\VAR{colours.red}}  %# kōkōwai
+\definecolor{cream}{HTML}{\VAR{colours.cream}}   %# kōwhai
+\definecolor{ink}{HTML}{1A1A1A}
 
 \pagestyle{empty}
 \setlength{\parindent}{0pt}
 
-%# A soft, irregular "blob" (like the example poster) used to frame photos.
-%# #1 = centre, #2 = radius
-\newcommand{\blobpath}[2]{%
-  plot[smooth cycle, tension=0.75] coordinates {
-    ($#1+(0:1.00*#2)$) ($#1+(55:0.92*#2)$) ($#1+(110:1.05*#2)$)
-    ($#1+(170:0.90*#2)$) ($#1+(230:1.02*#2)$) ($#1+(295:0.88*#2)$)}}
-
-%# \photoblob{centre}{radius}{image path or empty}{initials}
-\newcommand{\photoblob}[4]{%
+%# Square photo with one chamfered corner (the cut of the "a" in the logo) and
+%# a kōkōwai block offset behind it, like stacked tiles.
+%# \photoframe{x}{y}{size}{image path or empty}{initials}{cut}   (x, y = bottom-left, mm)
+\newcommand{\framepath}[4]{(#1,#2) -- ++(#3,0) -- ++(0,#3-#4) -- ++(-#4,#4) -- ++(-#3+#4,0) -- cycle}
+\newcommand{\photoframe}[6]{%
+  \pgfmathsetmacro{\off}{max(1.5, #3/20)}%
+  \fill[brandred] \framepath{#1+\off}{#2-\off}{#3}{#6};
   \begin{scope}
-    \clip \blobpath{#1}{#2};
-    \fill[cream!60] ($#1-(1.2*#2,1.2*#2)$) rectangle ($#1+(1.2*#2,1.2*#2)$);
-    \if\relax\detokenize{#3}\relax
-      \node[text=navy, font=\titlefont\bfseries\fontsize{44}{44}\selectfont] at #1 {#4};
+    \clip \framepath{#1}{#2}{#3}{#6};
+    \fill[cream] (#1,#2) rectangle ++(#3,#3);
+    \if\relax\detokenize{#4}\relax
+      \node[text=navy, font=\displayfont\bfseries\fontsize{#3}{#3}\selectfont] at (#1+#3/2,#2+#3/2) {#5};
     \else
-      \pgfmathsetlengthmacro{\blobd}{2.3*#2*1mm}%
-      \node[inner sep=0] at #1 {\includegraphics[width=\blobd, height=\blobd, keepaspectratio=false]{#3}};
-    \fi
-  \end{scope}
-  \draw[line width=1.2mm, brandred] \blobpath{#1}{#2};}
-
-%# One decorative tile of the strip, colours echo the logo.
-%# \tile{x}{y}{style 0-5}
-\newcommand{\tile}[3]{%
-  \pgfmathtruncatemacro{\s}{#3}%
-  \begin{scope}[shift={(#1,#2)}]
-    \ifcase\s
-      \fill[navy] (0,0) rectangle (1,1); \fill[cream] (0,0) -- (1,0) -- (0,1) -- cycle;
-    \or
-      \fill[brandred] (0,0) rectangle (1,1); \fill[cream] (0.5,0.5) circle (0.32);
-    \or
-      \fill[cream] (0,0) rectangle (1,1);
-      \fill[navy] (0,0.15) -- (0.5,0.5) -- (1,0.15) -- (1,0.4) -- (0.5,0.75) -- (0,0.4) -- cycle;
-    \or
-      \fill[navy] (0,0) rectangle (1,1); \fill[brandred] (0,0) arc (180:0:0.5) -- cycle;
-    \or
-      \fill[cream] (0,0) rectangle (1,1); \fill[brandred] (0.5,1) -- (1,0) -- (0,0) -- cycle;
-      \fill[navy] (0.5,0.33) -- (0.75,0) -- (0.25,0) -- cycle;
-    \or
-      \fill[brandred] (0,0) rectangle (1,1);
-      \draw[cream, line width=0.9mm] (0.5,0.5) circle (0.12) (0.5,0.5) circle (0.3);
+      \node[anchor=south west, inner sep=0] at (#1,#2) {\includegraphics[width=#3mm, height=#3mm]{#4}};
     \fi
   \end{scope}}
+
+%# The three-colour bar used throughout the logo package (kōwhai, kōkōwai, pukepoto).
+%# \tribar{x}{y}{segment width}{height}
+\newcommand{\tribar}[4]{%
+  \fill[cream]    (#1,#2) rectangle ++(#3,#4);
+  \fill[brandred] (#1+#3,#2) rectangle ++(#3,#4);
+  \fill[navy]     (#1+2*#3,#2) rectangle ++(#3,#4);}
 
 \begin{document}
 \topskip=0pt%
 \noindent\raisebox{-\height}[0pt][0pt]{\begin{tikzpicture}[x=1mm, y=1mm]
-  %# origin = bottom-left of the page; page is 210 x 297 mm
+  %# origin = bottom-left of the page; page is 210 x 297 mm; margins 14 mm
   \useasboundingbox (0,0) rectangle (210,297);
   \clip (0,0) rectangle (210,297);
   \begin{scope}
 
-  %# ===================== header band (logo) =====================
-  \fill[navy] (0,262) rectangle (210,297);
-  \node[anchor=west] at (10,279.5) {\includegraphics[height=24mm]{\VAR{logo_abs}}};
-  \node[anchor=east, align=right, text=cream, font=\fontsize{11}{14}\selectfont] at (200,279.5)
-    {kōrero ā-ipurangi\\\textbf{virtual talk}};
+  %# ===================== header: primary logo on white =====================
+  \node[anchor=north west, inner sep=0] at (14,284) {\includegraphics[height=27mm]{\VAR{logo_abs}}};
+  \node[anchor=north east, align=right, inner sep=0] at (196,283.2) {%
+    {\color{brandred}\displayfont\bfseries\fontsize{15}{18}\selectfont kōrero ā-ipurangi}\\[0.6mm]
+    {\color{navy}\displaylight\fontsize{13}{16}\selectfont virtual talk}};
 
   %# ===================== series title =====================
-  \node[anchor=north, align=center] at (105,257) {%
-    {\color{navy}\fontsize{17}{20}\selectfont\itshape\addfontfeature{LetterSpace=10}\VAR{series.name|tex|upper}}\\[1.5mm]
-    {\color{brandred}\titlefont\bfseries\fontsize{44}{44}\selectfont \VAR{series.tagline|tex|upper}}};
+  \node[anchor=north west, align=left, inner sep=0] at (14,248) {%
+    {\color{navy}\displaylight\fontsize{20}{22}\selectfont \VAR{series.name|tex}}\\[1.5mm]
+    {\color{brandred}\displayfont\bfseries\fontsize{46}{46}\selectfont \VAR{series.tagline|tex}}};
+  \tribar{14}{218}{30}{4}
+
+  %# ===================== pukepoto band: title, date, time =====================
+  \fill[navy] (0,152) rectangle (210,210);
+  \node[anchor=north west, inner sep=0] at (14,202) {%
+    \tcboxfit[blankest, width=182mm, height=26mm, valign=top, halign=flush left,
+              fit algorithm=fontsize, fit basedim=27pt, fit fontsize macros,
+              fontupper=\displayfont, colupper=cream]{%
+      {\bfseries \VAR{talk.title|tex}}\BLOCK{if talk.subtitle}\par\vspace{0.8mm}
+      {\color{white}\displaylight\small \VAR{talk.subtitle|tex}}\BLOCK{endif}}};
+  \draw[cream, line width=0.3mm] (14,172) -- (196,172);
+  \node[anchor=north west, align=left, inner sep=0] at (14,168) {%
+    {\color{cream}\displayfont\bfseries\fontsize{19}{22}\selectfont \VAR{date_mi|tex}}\\[0.6mm]
+    {\color{white}\fontsize{11.5}{14}\selectfont \VAR{date_en|tex}}};
+  \node[anchor=north east, align=right, inner sep=0] at (196,168) {%
+    {\color{cream}\displayfont\bfseries\fontsize{19}{22}\selectfont Te Wā \textcolor{white}{|} \VAR{time_range_compact|tex}}\\[0.6mm]
+    {\color{white}\fontsize{11.5}{14}\selectfont \VAR{host_abbr} · online via Zoom}};
+
+  %# ===================== speaker: name, bio, photo =====================
+  %# The text box auto-shrinks its font so long bios always fit.
+  \node[anchor=north west, inner sep=0] at (14,142) {%
+    \tcboxfit[blankest, width=124mm, height=52mm, valign=top, halign=flush left,
+              fit algorithm=fontsize, fit basedim=\VAR{speaker.bio_pt - 1}pt, fit fontsize macros,
+              colupper=ink]{%
+      {\color{brandred}\displayfont\bfseries\Large \VAR{speaker.full|tex}}\BLOCK{if speaker.affiliation}\par
+      {\color{navy}\itshape \VAR{speaker.affiliation|tex}}\BLOCK{endif}\par\medskip
+      \RaggedRight\hyphenpenalty=10000\exhyphenpenalty=10000 \VAR{speaker.bio|tex}}};
+  \photoframe{146}{90}{50}{\VAR{speaker.photo_abs}}{\VAR{speaker.name.split()|map('first')|join|tex}}{10}
 
   %# ===================== moderator =====================
-  \photoblob{(32,204)}{17}{\VAR{moderator.photo_abs}}{\VAR{moderator.name.split()|map('first')|join|tex}}
-  \node[anchor=west, align=left, text=ink] at (58,205) {%
-    {\fontsize{13.5}{17}\selectfont kaiwhakahaere | moderated by: \textcolor{navy}{\bfseries \VAR{moderator.name|tex}}}\\[0.8mm]
-    {\fontsize{12}{15}\selectfont \VAR{moderator.role|tex}}%
+  \photoframe{14}{63}{19}{\VAR{moderator.photo_abs}}{\VAR{moderator.name.split()|map('first')|join|tex}}{4}
+  \node[anchor=west, align=left, inner sep=0, text=ink] at (39,72.5) {%
+    {\color{navy}\fontsize{10}{12}\selectfont kaiwhakahaere | moderated by}\\[0.8mm]
+    {\color{brandred}\displayfont\bfseries\fontsize{15}{17}\selectfont \VAR{moderator.name|tex}}\\[0.5mm]
+    {\fontsize{10}{12}\selectfont \VAR{moderator.role|tex}}%
 \BLOCK{if moderator.affiliation}
-    \\[0.8mm]{\fontsize{12}{15}\selectfont\bfseries\itshape \VAR{moderator.affiliation|tex}}%
+    \\[0.5mm]{\fontsize{10}{12}\selectfont\itshape \VAR{moderator.affiliation|tex}}%
 \BLOCK{endif}
   };
 
-  %# ===================== date & time =====================
-  \node[anchor=north east, align=right, text=navy] at (200,183) {%
-    {\fontsize{21}{25}\selectfont\bfseries \VAR{date_mi|tex}}\\[0.3mm]
-    {\fontsize{13}{16}\selectfont \VAR{date_en|tex}}\\[2.5mm]
-    {\fontsize{19}{23}\selectfont \textbf{Te Wā}: \VAR{time_range_compact|tex} (\VAR{host_abbr}) via \textbf{Zoom}}};
-
-  %# ===================== talk title =====================
-  \node[anchor=north, align=center, text width=190mm, text=brandred] at (105,150) {%
-    {\titlefont\bfseries\fontsize{25}{29}\selectfont \VAR{talk.title|tex}\BLOCK{if talk.subtitle}:\\ \VAR{talk.subtitle|tex}\BLOCK{endif}}};
-
-  %# ===================== speaker bio + photo =====================
-  %# The bio box auto-shrinks its font so long bios always fit.
-  \node[anchor=north west, inner sep=0] at (10,124) {%
-    \tcboxfit[blankest, width=128mm, height=60mm, valign=top, halign=justify,
-              fit algorithm=fontsize, fit basedim=\VAR{speaker.bio_pt}pt, fit fontsize macros,
-              fontupper=\biofont, colupper=ink]{%
-      {\bfseries \VAR{speaker.full|tex}}\BLOCK{if speaker.affiliation} (\textit{\VAR{speaker.affiliation|tex}})\BLOCK{endif}\par\smallskip
-      \VAR{speaker.bio|tex}}};
-  \photoblob{(174,96)}{25}{\VAR{speaker.photo_abs}}{\VAR{speaker.name.split()|map('first')|join|tex}}
-
-  %# ===================== decorative tile strip =====================
-  \begin{scope}[x=15mm, y=15mm, shift={(0,43mm)}]
-    \foreach \i in {0,...,13} {
-      \pgfmathtruncatemacro{\a}{mod(\i*5+1,6)}
-      \tile{\i}{0}{\a}
-    }
-  \end{scope}
+  %# ===================== icon strip (logo package, page 17) =====================
+  %# The 14 square icons, ordered so tile colours alternate.
+  \foreach \icon [count=\i from 0] in {whetu,manuka,mamaku,maunga,kowhai,tawhirimatea,harakeke,
+                                       kaperua,kawakawa,pohutukawa,takarangi,awa,raukumara,moana} {
+    \node[anchor=south west, inner sep=0] at (\i*15,43)
+      {\includegraphics[width=15mm, height=15mm]{\VAR{icons_dir}/\icon.png}};
+  }
 
   %# ===================== footer: QR + Zoom details =====================
   \fill[navy] (0,0) rectangle (210,43);
-  \node[fill=white, inner sep=2mm, rounded corners=1mm] (qr) at (27,26.5)
-    {\qrcode[height=24mm]{\VAR{zoom.url|tex}}};
-  \node[below=0.6mm of qr, text=cream, font=\bfseries\fontsize{9}{10}\selectfont, align=center]
-    {hono mai ki Zoom\\[-0.5mm]join Zoom meeting};
-  \node[draw=brandred, line width=0.9mm, fill=white, rounded corners=7mm, minimum width=140mm,
-        minimum height=22mm, align=center, text=navy,
-        font=\bfseries\fontsize{17}{22}\selectfont] at (128,24)
-    {MEETING ID: \VAR{zoom.meeting_id|tex}\\PASSCODE: \VAR{zoom.passcode|tex}};
-  \node[anchor=south, text=cream!80, font=\fontsize{8}{9}\selectfont] at (128,4)
-    {Nau mai, haere mai — all are welcome};
+  \node[anchor=south west, fill=white, inner sep=1.6mm] at (14,7.5)
+    {\qrcode[height=24.8mm]{\VAR{zoom.url|tex}}};
+  \node[anchor=north west, align=left, inner sep=0, text=white] at (52,35.5) {%
+    {\color{cream}\displayfont\bfseries\fontsize{15}{18}\selectfont hono mai ki Zoom}%
+    {\color{white}\displaylight\fontsize{15}{18}\selectfont\ \ | \ join on Zoom}\\[3mm]
+    {\fontsize{15}{19}\selectfont Meeting ID\enspace\textbf{\VAR{zoom.meeting_id|tex}}}\\[0.5mm]
+    {\fontsize{15}{19}\selectfont Passcode\enspace\textbf{\VAR{zoom.passcode|tex}}}};
+  \node[anchor=south east, inner sep=0, text=cream, font=\displayfont\fontsize{11}{13}\selectfont]
+    at (196,8.5) {Nau mai, haere mai — all are welcome};
 
   \end{scope}
 \end{tikzpicture}}

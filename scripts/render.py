@@ -99,7 +99,7 @@ def resolve_photo(p: str | None, build: Path, name: str) -> str:
     """Square-cropped copy of a photo in build/, or '' (poster draws initials).
 
     Photos of any aspect ratio are centre-cropped to a square so they are not
-    stretched inside the blob frame.
+    stretched inside the photo frame.
     """
     if not p:
         return ""
@@ -190,6 +190,10 @@ def build_context(talk_dir: Path) -> dict:
         "series": series_cfg["series"],
         "colours": series_cfg["colours"],
         "logo_abs": (ROOT / series_cfg["logo"]).resolve().as_posix(),
+        "icons_dir": (ROOT / "assets/brand/icons").resolve().as_posix(),
+        # Optional brand fonts (IBM Plex Sans, Chakra Petch) dropped in assets/fonts/;
+        # the poster falls back to installed fonts, then TeX Gyre Heros.
+        "fonts_dir": (ROOT / "assets/fonts").resolve().as_posix(),
         "email_cfg": series_cfg["email"],
         "signature": signature,
         "speaker": speaker,
