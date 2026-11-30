@@ -43,11 +43,14 @@ moderator:
   affiliation: ""                       # e.g. iwi / hapū, shown in italics
   photo: "assets/people/jesse.jpg"      # path relative to repo root
 
-# Brand colours sampled from the Abundant Intelligences / Hiringa te Mahara logo.
+# Brand colours from the Hiringa te mahara logo package (Dec 2024), drawn from
+# natural clays: kōkōwai (red ochre, #D32027 as given on the colours page),
+# pukepoto (deep twilight blue) and kōwhai (yellow pigment), the last two
+# sampled from the brand icons.
 colours:
-  navy:  "272B65"
-  red:   "D32027"
-  cream: "FFEEA9"
+  navy:  "1D2667"   # pukepoto
+  red:   "D32027"   # kōkōwai
+  cream: "FFEEA9"   # kōwhai
 
 # Where the email's poster image is hosted. The email links to
 # <poster_base_url>/talks/<slug>/poster.png, so commit and push that file
@@ -55,7 +58,12 @@ colours:
 # composer drops inline images on send; the attached PNG still arrives).
 poster_base_url: "https://raw.githubusercontent.com/woodRock/ai-pataka/main"
 
-logo: "assets/ai-hiringa-te-mahara-logo.png"   # white wordmark: needs a dark background
+# Brand assets extracted from the logo package. The poster uses the primary
+# horizontal logo in full colour (for white backgrounds); the all-white version
+# is the brand's variant for pukepoto/navy backgrounds. Icons (page 17) live in
+# assets/brand/icons/ and make up the poster's footer pattern.
+logo: "assets/brand/logo-primary-colour.png"
+logo_on_dark: "assets/brand/logo-primary-white.png"
 
 # Email sign-off. Greeting/closing are in te reo Māori.
 email:

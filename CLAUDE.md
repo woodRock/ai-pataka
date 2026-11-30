@@ -21,7 +21,8 @@ The organiser/sender is **Jesse Wood** (signature in `config/signature.txt`).
 | `templates/email.{txt,html}.j2`, `email_subject.txt.j2` | Email wording | Wording changes |
 | `scripts/render.py` | Renderer: YAML → build/ | Code changes |
 | `scripts/new_talk.py` | Scaffolds `talks/<slug>/talk.yaml` | — |
-| `assets/` | Logo (white wordmark, needs dark background) and shared images | — |
+| `assets/brand/` | From the Hiringa te mahara logo package: primary logo (colour for white backgrounds, white for navy) and the page-17 icons (`icons/`, footer strip) | — |
+| `assets/fonts/` | Optional brand fonts (IBM Plex Sans, Chakra Petch `.ttf`); poster falls back to TeX Gyre Heros | — |
 
 ## Workflow (for AI agents)
 

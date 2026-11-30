@@ -23,7 +23,7 @@ Outputs in `build/`:
 - `email.json`: subject, bodies and attachments, ready for the Pātaka mail service to turn into a draft
 - `event.ics`: calendar invite
 
-No LaTeX locally? Run with `--no-pdf` and compile `build/poster.tex` on Overleaf with the **XeLaTeX** compiler (upload the logo from `assets/` too).
+No LaTeX locally? Run with `--no-pdf` and compile `build/poster.tex` on Overleaf with the **XeLaTeX** compiler (upload `assets/brand/` too, and `assets/fonts/` for the brand fonts; without them it falls back to TeX Gyre Heros).
 
 ## Customising
 
