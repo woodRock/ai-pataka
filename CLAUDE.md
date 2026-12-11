@@ -112,7 +112,7 @@ If you add new te reo text, flag it to the user for checking rather than guessin
 ## Conventions
 
 - Python 3.9+, deps in `requirements.txt` (`jinja2`, `pyyaml`, `tzdata`, optional `pillow`). LaTeX: XeLaTeX
-  with `tikz`, `qrcode`, `tcolorbox` (TeX Live `texlive-xetex texlive-latex-extra`). Works on Overleaf (XeLaTeX compiler) if you upload `build/poster.tex` + the logo.
+  with `tikz`, `qrcode`, `tcolorbox` (TeX Live `texlive-xetex texlive-latex-extra`). Works on Overleaf (XeLaTeX compiler) if you upload `build/poster.tex` and `assets/brand/` (plus `assets/fonts/` for the brand fonts; without them it falls back to TeX Gyre Heros).
 - Poster template syntax: `\VAR{expr}` prints, `\BLOCK{if …}…\BLOCK{endif}` for control flow,
   lines starting `%#` are template comments. Always pass strings through `|tex` to escape LaTeX.
 - Time-zone list is labelled by city because some Canadian provinces now use permanent
