@@ -33,7 +33,7 @@ talk:
     it draws upon.
   # Optional sentence placing this talk in the series (like "This is the first
   # lecture in the fifth component..."). Leave blank to omit.
-  series_context: "This kōrero is the first in our series on Indigenous data sovereignty and AI."
+  series_context: "This kōrero is the first in our series on Artificial Intelligence."
 
 when:
   date: "2026-12-02"                    # in host_timezone (config/series.yaml)
