@@ -3,7 +3,7 @@
 Poster and email templates for the **AI Pātaka Lecture Series**, hosted by the
 **Hiringa te Mahara** pod of **Abundant Intelligences**.
 
-![Example poster](docs/example-poster.png)
+![Example poster](docs/example-poster-brand.png)
 
 ## Quick start
 
